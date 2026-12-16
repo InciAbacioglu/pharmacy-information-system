@@ -44,6 +44,14 @@ CREATE TABLE IF NOT EXISTS setting (
   value TEXT NOT NULL
 );
 
+-- Sprint 2, US-14
+CREATE TABLE IF NOT EXISTS supplier (
+  id      SERIAL PRIMARY KEY,
+  name    TEXT NOT NULL,
+  phone   TEXT NOT NULL,
+  address TEXT NOT NULL DEFAULT ''
+);
+
 INSERT INTO setting (key, value) VALUES ('close_to_expiry_days', '90')
 ON CONFLICT (key) DO NOTHING;
 `;
