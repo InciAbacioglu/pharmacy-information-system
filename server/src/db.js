@@ -52,6 +52,25 @@ CREATE TABLE IF NOT EXISTS supplier (
   address TEXT NOT NULL DEFAULT ''
 );
 
+-- Sprint 2, US-04 / US-06
+CREATE TABLE IF NOT EXISTS sale (
+  id             SERIAL PRIMARY KEY,
+  sale_number    TEXT NOT NULL UNIQUE,
+  date_time      TIMESTAMPTZ NOT NULL DEFAULT now(),
+  total_amount   NUMERIC(10, 2) NOT NULL CHECK (total_amount >= 0),
+  payment_method TEXT NOT NULL CHECK (payment_method IN ('cash', 'card')),
+  pharmacist_id  INTEGER NOT NULL REFERENCES pharmacist(id)
+);
+
+-- every line is taken from exactly one stock batch (domain model)
+CREATE TABLE IF NOT EXISTS sale_line_item (
+  id                 SERIAL PRIMARY KEY,
+  sale_id            INTEGER NOT NULL REFERENCES sale(id),
+  stock_batch_id     INTEGER NOT NULL REFERENCES stock_batch(id),
+  quantity           INTEGER NOT NULL CHECK (quantity > 0),
+  unit_price_at_sale NUMERIC(10, 2) NOT NULL CHECK (unit_price_at_sale > 0)
+);
+
 INSERT INTO setting (key, value) VALUES ('close_to_expiry_days', '90')
 ON CONFLICT (key) DO NOTHING;
 `;
