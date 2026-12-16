@@ -3,6 +3,7 @@ import session from 'express-session';
 import bcrypt from 'bcryptjs';
 import { summarizeStock, isLowStock } from './stock.js';
 import { supplierRoutes } from './routes/suppliers.js';
+import { salesRoutes } from './routes/sales.js';
 
 const MAX_WRONG = 5;               // US-22: 5 wrong passwords...
 const LOCK_MINUTES = 5;            // ...and the account waits 5 minutes
@@ -256,6 +257,7 @@ export function createApp(db, options = {}) {
   // ---------- Sprint 2 ----------
   const ctx = { db, wrap, requireLogin, requireHead, now, today, getCloseDays };
   supplierRoutes(app, ctx); // US-14
+  salesRoutes(app, ctx);    // US-04, US-06, US-07
 
   // eslint-disable-next-line no-unused-vars
   app.use((err, req, res, next) => {

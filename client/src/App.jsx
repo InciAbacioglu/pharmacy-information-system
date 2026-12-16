@@ -7,6 +7,8 @@ import MedicineDetail from './pages/MedicineDetail.jsx';
 import Settings from './pages/Settings.jsx';
 import Accounts from './pages/Accounts.jsx';
 import Suppliers from './pages/Suppliers.jsx';
+import Sale from './pages/Sale.jsx';
+import Sales from './pages/Sales.jsx';
 
 // very small hash router: #/medicines, #/medicines/5, #/settings, #/accounts
 function useHash() {
@@ -52,6 +54,8 @@ export default function App() {
   let page;
   const m = hash.match(/^#\/medicines\/(\d+)/);
   if (m) page = <MedicineDetail id={Number(m[1])} />;
+  else if (hash.startsWith('#/sales')) page = <Sales />;
+  else if (hash.startsWith('#/sale')) page = <Sale />;
   else if (hash.startsWith('#/suppliers')) page = <Suppliers />;
   else if (hash.startsWith('#/settings')) page = <Settings user={user} />;
   else if (hash.startsWith('#/accounts') && user.role === 'head') page = <Accounts user={user} />;
@@ -64,6 +68,7 @@ export default function App() {
       <header className="top">
         <div className="brand">Pharmacy IS</div>
         <nav>
+          <a className={active('#/sale')} href="#/sale">Sale</a>
           <a className={active('#/medicines')} href="#/medicines">Medicines</a>
           <a className={active('#/suppliers')} href="#/suppliers">Suppliers</a>
           <a className={active('#/settings')} href="#/settings">Settings</a>
