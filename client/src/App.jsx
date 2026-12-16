@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from './api.js';
+import { startIdleTimer } from './idle.js';
 import Login from './pages/Login.jsx';
 import Medicines from './pages/Medicines.jsx';
 import MedicineDetail from './pages/MedicineDetail.jsx';
@@ -20,7 +21,18 @@ function useHash() {
 
 export default function App() {
   const [user, setUser] = useState(undefined); // undefined = still checking
+  const [notice, setNotice] = useState('');
   const hash = useHash();
+
+  // US-27: go back to the login page by itself after 30 minutes without use
+  useEffect(() => {
+    if (!user) return undefined;
+    return startIdleTimer(() => {
+      api('/logout', { method: 'POST' }).catch(() => {});
+      setNotice('You were logged out after 30 minutes without use.');
+      setUser(null);
+    });
+  }, [user]);
 
   useEffect(() => {
     api('/me').then(setUser).catch(() => setUser(null));
@@ -30,7 +42,7 @@ export default function App() {
   }, []);
 
   if (user === undefined) return null;
-  if (!user) return <Login onLogin={setUser} />;
+  if (!user) return <Login notice={notice} onLogin={(u) => { setNotice(''); setUser(u); }} />;
 
   async function logout() {
     await api('/logout', { method: 'POST' }).catch(() => {});
