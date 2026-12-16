@@ -90,5 +90,19 @@ for (const [barcode, name, ing, price, min, rx] of medicines) {
   i++;
 }
 
-console.log(`Seed done: ${users.length} accounts, ${medicines.length} medicines.`);
+// Sprint 2: a few suppliers (US-14) and doctors (US-01), only if the tables are empty
+if ((await db.query('SELECT count(*)::int AS n FROM supplier')).rows[0].n === 0) {
+  for (const [n, p, a] of [
+    ['Selçuk Ecza Deposu', '0256 213 40 40', 'Efeler, Aydın'],
+    ['Hedef Alliance', '0232 488 10 10', 'Bornova, İzmir'],
+    ['Nevzat Ecza Deposu', '0256 212 55 00', 'Efeler, Aydın'],
+  ]) await db.query('INSERT INTO supplier (name, phone, address) VALUES ($1,$2,$3)', [n, p, a]);
+}
+if ((await db.query('SELECT count(*)::int AS n FROM doctor')).rows[0].n === 0) {
+  for (const [n, s, sp] of [['Mehmet', 'Yılmaz', 'Family medicine'], ['Elif', 'Şahin', 'Internal medicine'], ['Can', 'Öztürk', 'Pediatrics']]) {
+    await db.query('INSERT INTO doctor (name, surname, specialty) VALUES ($1,$2,$3)', [n, s, sp]);
+  }
+}
+
+console.log(`Seed done: ${users.length} accounts, ${medicines.length} medicines, suppliers and doctors.`);
 await db.close();

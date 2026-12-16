@@ -92,3 +92,19 @@ label.radio { flex-direction: row; align-items: center; gap: 6px; color: #1f2328
 .sum { font-size: 15px; }
 .sum b { font-size: 22px; margin-left: 8px; }
 tr.sub td { background: #fafbfc; padding-left: 28px; }
+
+/* Sprint 2: prescriptions */
+.sub-form { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; margin-top: 8px; align-items: center; }
+.sub-form .muted { grid-column: 1 / -1; }
+.picker { position: relative; max-width: 460px; }
+.picker input { width: 100%; }
+.drop { position: absolute; z-index: 5; left: 0; right: 0; background: #fff; border: 1px solid #d0d7de; border-radius: 6px; margin-top: 2px; box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+.drop div { padding: 7px 10px; cursor: pointer; }
+.drop div:hover { background: #f6f8fa; }
+table.items { margin-top: 10px; }
+table.items input { width: 100%; }
+.tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; background: #eef0f2; }
+.tag.red { background: #fde2df; color: #b42318; }
+.tag.green { background: #dcf3e8; color: #0a6e5c; }
+.grid2 > div { min-width: 0; }
+.sub-form input { min-width: 0; width: 100%; }

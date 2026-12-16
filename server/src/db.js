@@ -71,6 +71,41 @@ CREATE TABLE IF NOT EXISTS sale_line_item (
   unit_price_at_sale NUMERIC(10, 2) NOT NULL CHECK (unit_price_at_sale > 0)
 );
 
+-- Sprint 2, US-01
+CREATE TABLE IF NOT EXISTS doctor (
+  id        SERIAL PRIMARY KEY,
+  name      TEXT NOT NULL,
+  surname   TEXT NOT NULL,
+  specialty TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS patient (
+  id          SERIAL PRIMARY KEY,
+  national_id CHAR(11) NOT NULL UNIQUE,
+  name        TEXT NOT NULL,
+  surname     TEXT NOT NULL,
+  phone       TEXT NOT NULL DEFAULT ''
+);
+
+CREATE TABLE IF NOT EXISTS prescription (
+  id                  SERIAL PRIMARY KEY,
+  prescription_number TEXT NOT NULL UNIQUE,
+  issue_date          DATE NOT NULL,
+  type                TEXT NOT NULL CHECK (type IN ('normal', 'red', 'green')),
+  doctor_id           INTEGER NOT NULL REFERENCES doctor(id),
+  patient_id          INTEGER NOT NULL REFERENCES patient(id),
+  entered_by          INTEGER REFERENCES pharmacist(id),
+  entered_at          TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS prescription_item (
+  id              SERIAL PRIMARY KEY,
+  prescription_id INTEGER NOT NULL REFERENCES prescription(id),
+  medicine_id     INTEGER NOT NULL REFERENCES medicine(id),
+  quantity        INTEGER NOT NULL CHECK (quantity > 0),
+  dosage          TEXT NOT NULL
+);
+
 INSERT INTO setting (key, value) VALUES ('close_to_expiry_days', '90')
 ON CONFLICT (key) DO NOTHING;
 `;
