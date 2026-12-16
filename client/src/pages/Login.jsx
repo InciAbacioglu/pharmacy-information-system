@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { api } from '../api.js';
 
-export default function Login({ onLogin }) {
+export default function Login({ onLogin, notice }) {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
@@ -25,6 +25,7 @@ export default function Login({ onLogin }) {
       <form className="card login" onSubmit={submit}>
         <h1>Pharmacy Information System</h1>
         <p className="muted">Log in with your own account</p>
+        {notice && <div className="ok">{notice}</div>}
         <label>Username
           <input value={username} onChange={(e) => setUsername(e.target.value)} autoFocus />
         </label>
