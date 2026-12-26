@@ -108,3 +108,93 @@ table.items input { width: 100%; }
 .tag.green { background: #dcf3e8; color: #0a6e5c; }
 .grid2 > div { min-width: 0; }
 .sub-form input { min-width: 0; width: 100%; }
+
+/* Small design pass after the Sprint 2 review */
+body { color: #1c2624; background: #f4f6f5; line-height: 1.45; }
+button, input, select { font-family: inherit; }
+h2 { font-size: 24px; letter-spacing: -.015em; }
+main { margin: 28px auto 56px; }
+.page-head { min-height: 38px; margin-bottom: 16px; }
+
+/* white cross on green, drawn with two gradients */
+.mark {
+  display: inline-block; flex: none; width: 24px; height: 24px; border-radius: 6px;
+  background: linear-gradient(#0a6e5c, #0a6e5c) center / 14px 4px no-repeat,
+    linear-gradient(#0a6e5c, #0a6e5c) center / 4px 14px no-repeat, #fff;
+}
+.mark.big {
+  width: 44px; height: 44px; border-radius: 11px;
+  background: linear-gradient(#fff, #fff) center / 24px 7px no-repeat,
+    linear-gradient(#fff, #fff) center / 7px 24px no-repeat, #0a6e5c;
+}
+.top { position: sticky; top: 0; z-index: 10; height: 58px; }
+.brand { display: flex; align-items: center; gap: 10px; white-space: nowrap; }
+.top nav a { padding: 7px 12px; }
+.top nav a.active { background: #fff; color: #0a6e5c; font-weight: 600; }
+.who { white-space: nowrap; }
+
+.card, .facts, .box, table { border-color: #dfe5e3; border-radius: 10px; }
+table { border-collapse: separate; border-spacing: 0; font-variant-numeric: tabular-nums; }
+th, td { padding: 11px 14px; border-bottom-color: #eaeeed; }
+tbody tr:last-child td { border-bottom: 0; }
+th { background: #f9fbfa; color: #55635f; white-space: nowrap; }
+tbody tr:hover { background: #f4f9f7; }
+td.name { font-weight: 500; white-space: nowrap; }
+td.name .tag { margin-left: 8px; }
+
+/* low stock: only the number and the tag are red, the row stays readable */
+tr.low, tr.low:hover { background: #fffafa; }
+tr.low td { color: inherit; }
+tr.low td.muted { color: #6e7781; }
+tr.low td.strong { color: #b42318; }
+
+.tag { padding: 2px 9px; font-weight: 500; white-space: nowrap; color: #46534f; background: #e9eeec; }
+.tag.red { color: #b42318; background: #fde2df; }
+.tag.green { color: #0a6e5c; background: #dcf3e8; }
+.tag.amber { color: #7a4b00; background: #ffe9b8; }
+
+input, select, .search { border-color: #c9d2cf; border-radius: 7px; background-color: #fff; }
+input:not([type=radio]):not([type=checkbox]), select { min-height: 38px; }
+.search { padding: 11px 14px; margin-bottom: 14px; }
+input:focus, select:focus { outline: 0; border-color: #0a6e5c; box-shadow: 0 0 0 3px rgba(10, 110, 92, .16); }
+input[type=radio], input[type=checkbox] { accent-color: #0a6e5c; }
+input[type=radio]:focus, input[type=checkbox]:focus { box-shadow: none; }
+input[type=radio]:focus-visible, input[type=checkbox]:focus-visible,
+button:focus-visible, a:focus-visible { outline: 2px solid #0a6e5c; outline-offset: 2px; }
+.top a:focus-visible, .top button:focus-visible { outline-color: #fff; }
+
+button { min-height: 38px; border-radius: 7px; font-weight: 500; transition: background-color .12s; }
+button.small, .who .link { min-height: 30px; }
+button:disabled, button:disabled:hover { cursor: not-allowed; opacity: 1; background: #dfe6e4; color: #6a7773; }
+button.secondary:disabled, button.secondary:disabled:hover { background: #fff; color: #98a29f; border-color: #dfe5e3; }
+
+.error, .ok { padding: 10px 14px; border-radius: 8px; margin: 12px 0; }
+.box { flex: 1; padding: 14px 18px; }
+.box b { font-size: 26px; line-height: 1.25; }
+.facts { gap: 20px 40px; padding: 16px 18px; }
+
+/* sale: cash and card are easy to hit at the counter */
+label.radio { border: 1px solid #c9d2cf; border-radius: 7px; padding: 8px 14px; cursor: pointer; }
+label.radio:hover { background: #f4f9f7; }
+label.radio:has(input:checked) { border-color: #0a6e5c; background: #e9f6f1; color: #0a6e5c; font-weight: 600; }
+label.radio input { margin: 0; }
+.pay { gap: 8px; }
+.pay > .muted { margin-right: 6px; }
+.sale-foot .sum { margin-left: auto; }
+.sum b { font-size: 28px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+
+.login { width: 380px; padding: 30px; }
+.login h1 { font-size: 22px; letter-spacing: -.015em; margin-top: 6px; }
+.login button { margin-top: 6px; }
+
+@media (max-width: 860px) {
+  .top { height: auto; flex-wrap: wrap; gap: 8px 16px; padding: 10px 16px; }
+  .top nav { order: 3; flex-basis: 100%; overflow-x: auto; }
+  .who { margin-left: auto; }
+  main { padding: 0 16px; margin-top: 18px; }
+  table { display: block; overflow-x: auto; }
+  .grid2, .grid3 { grid-template-columns: 1fr; }
+  .sale-foot { flex-wrap: wrap; }
+}
+.scan .grow { min-width: 0; }
+.scan .grow input { width: 100%; min-width: 0; }

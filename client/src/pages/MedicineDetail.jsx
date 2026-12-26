@@ -67,7 +67,7 @@ export default function MedicineDetail({ id }) {
               <td>{new Date(b.expiry_date + 'T00:00:00').toLocaleDateString('tr-TR')}</td>
               <td className="r">{b.days_left}</td>
               <td className="r">{b.quantity}</td>
-              <td>{b.expired ? 'expired' : b.close_to_expiry ? 'close to expiry' : ''}</td>
+              <td>{b.expired ? <span className="tag red">Expired</span> : b.close_to_expiry ? <span className="tag amber">Close to expiry</span> : ''}</td>
             </tr>
           ))}
           {m.batches.length === 0 && <tr><td colSpan="5" className="muted">No stock for this medicine.</td></tr>}
