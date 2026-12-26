@@ -31,7 +31,7 @@ US-05 (fill a prescription in a sale) moved to Sprint 3.
 ## Branches
 
 Every story is built on its own branch (`feature/US-xx-...`) and merged into `main` with a merge commit
-after the other person has tried it.
+when its tests pass.
 
 ## Stack
 
