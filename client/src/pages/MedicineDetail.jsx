@@ -1,44 +1,48 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { api, money } from '../api.js';
+import { useLoad, useSubmit, ErrorBox } from '../ui.jsx';
 import MedicineForm from './MedicineForm.jsx';
 
 export default function MedicineDetail({ id }) {
-  const [m, setM] = useState(null);
+  const load = useLoad(`/medicines/${id}`);
+  const m = load.data;
   const [editing, setEditing] = useState(false);
   const [batch, setBatch] = useState({ batch_number: '', expiry_date: '', quantity: '' });
-  const [error, setError] = useState('');
+  const { busy, error, run } = useSubmit();
   const [msg, setMsg] = useState('');
 
-  const load = () => api(`/medicines/${id}`).then(setM).catch((e) => setError(e.message));
-  useEffect(() => { load(); }, [id]);
-
   // US-10: receive stock
-  async function receive(e) {
+  function receive(e) {
     e.preventDefault();
-    setError('');
     setMsg('');
-    try {
+    run(async () => {
       await api(`/medicines/${id}/batches`, { method: 'POST', body: { ...batch, quantity: Number(batch.quantity) } });
       setMsg(`Batch ${batch.batch_number} added.`);
       setBatch({ batch_number: '', expiry_date: '', quantity: '' });
-      load();
-    } catch (err) {
-      setError(err.message);
-    }
+      load.reload();
+    });
   }
 
-  if (!m) return error ? <div className="error">{error}</div> : null;
+  if (!m) {
+    return (
+      <div>
+        <a href="#/medicines" className="back">&larr; Medicines</a>
+        {load.error ? <ErrorBox text={load.error} onRetry={load.reload} /> : <p className="muted">Loading...</p>}
+      </div>
+    );
+  }
 
   return (
     <div>
       <a href="#/medicines" className="back">&larr; Medicines</a>
+      <ErrorBox text={load.error} onRetry={load.reload} />
       <div className="page-head">
         <h2>{m.name}</h2>
         {!editing && <button className="secondary" onClick={() => setEditing(true)}>Edit</button>}
       </div>
 
       {editing ? (
-        <MedicineForm medicine={m} onSaved={() => { setEditing(false); load(); }} onCancel={() => setEditing(false)} />
+        <MedicineForm medicine={m} onSaved={() => { setEditing(false); load.reload(); }} onCancel={() => setEditing(false)} />
       ) : (
         <div className="facts">
           <div><span>Barcode</span>{m.barcode}</div>
@@ -87,9 +91,9 @@ export default function MedicineDetail({ id }) {
             <input type="number" min="1" value={batch.quantity} onChange={(e) => setBatch({ ...batch, quantity: e.target.value })} />
           </label>
         </div>
-        {error && <div className="error">{error}</div>}
+        <ErrorBox text={error} />
         {msg && <div className="ok">{msg}</div>}
-        <button>Add batch</button>
+        <button disabled={busy}>{busy ? 'Adding...' : 'Add batch'}</button>
       </form>
     </div>
   );

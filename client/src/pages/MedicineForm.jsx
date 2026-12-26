@@ -1,26 +1,24 @@
 import { useState } from 'react';
 import { api } from '../api.js';
+import { useSubmit, ErrorBox } from '../ui.jsx';
 
 const empty = { barcode: '', name: '', active_ingredient: '', unit_price: '', min_stock_level: 0, requires_prescription: false };
 
 // used both for "add medicine" and "edit medicine" (US-08)
 export default function MedicineForm({ medicine, onSaved, onCancel }) {
   const [f, setF] = useState(medicine ? { ...medicine } : empty);
-  const [error, setError] = useState('');
+  const { busy, error, run } = useSubmit();
   const set = (k) => (e) => setF({ ...f, [k]: e.target.type === 'checkbox' ? e.target.checked : e.target.value });
 
-  async function submit(e) {
+  function submit(e) {
     e.preventDefault();
-    setError('');
     const body = { ...f, unit_price: Number(f.unit_price), min_stock_level: Number(f.min_stock_level) };
-    try {
+    run(async () => {
       const saved = medicine
         ? await api(`/medicines/${medicine.id}`, { method: 'PUT', body })
         : await api('/medicines', { method: 'POST', body });
       onSaved(saved);
-    } catch (err) {
-      setError(err.message);
-    }
+    });
   }
 
   return (
@@ -37,9 +35,9 @@ export default function MedicineForm({ medicine, onSaved, onCancel }) {
           Requires prescription
         </label>
       </div>
-      {error && <div className="error">{error}</div>}
+      <ErrorBox text={error} />
       <div className="row">
-        <button>Save</button>
+        <button disabled={busy}>{busy ? 'Saving...' : 'Save'}</button>
         <button type="button" className="secondary" onClick={onCancel}>Cancel</button>
       </div>
     </form>

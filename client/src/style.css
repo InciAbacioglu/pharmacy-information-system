@@ -99,8 +99,8 @@ tr.sub td { background: #fafbfc; padding-left: 28px; }
 .picker { position: relative; max-width: 460px; }
 .picker input { width: 100%; }
 .drop { position: absolute; z-index: 5; left: 0; right: 0; background: #fff; border: 1px solid #d0d7de; border-radius: 6px; margin-top: 2px; box-shadow: 0 4px 12px rgba(0,0,0,.08); }
-.drop div { padding: 7px 10px; cursor: pointer; }
-.drop div:hover { background: #f6f8fa; }
+.drop button { display: block; width: 100%; padding: 8px 10px; text-align: left; background: none; color: inherit; border-radius: 0; font-weight: 400; }
+.drop button:hover, .drop button:focus-visible { background: #f4f9f7; }
 table.items { margin-top: 10px; }
 table.items input { width: 100%; }
 .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; background: #eef0f2; }
@@ -198,3 +198,12 @@ label.radio input { margin: 0; }
 }
 .scan .grow { min-width: 0; }
 .scan .grow input { width: 100%; min-width: 0; }
+.error .retry { margin-left: 12px; }
+tr.clickable:focus-visible { outline: 2px solid #0a6e5c; outline-offset: -2px; }
+
+/* the head pharmacist has one more menu item, so the menu moves to a second row earlier */
+@media (max-width: 1060px) {
+  .top { height: auto; flex-wrap: wrap; gap: 8px 16px; padding: 10px 24px; }
+  .top nav { order: 3; flex-basis: 100%; overflow-x: auto; }
+  .who { margin-left: auto; }
+}

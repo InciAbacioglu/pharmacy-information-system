@@ -1,19 +1,27 @@
 import { useEffect, useState } from 'react';
 import { api, money } from '../api.js';
+import { useLoad, ErrorBox, EmptyRow, rowButton } from '../ui.jsx';
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 
 // past sales of a day; old lines keep the price of the moment of sale
 export default function Sales() {
   const [date, setDate] = useState(todayIso());
-  const [list, setList] = useState([]);
+  const load = useLoad(`/sales?date=${date}`);
+  const list = load.data || [];
   const [open, setOpen] = useState(null);
+  const [error, setError] = useState('');
 
-  useEffect(() => { api(`/sales?date=${date}`).then(setList).catch(() => {}); setOpen(null); }, [date]);
+  useEffect(() => { setOpen(null); setError(''); }, [date]);
 
   async function toggle(id) {
     if (open?.id === id) return setOpen(null);
-    setOpen(await api(`/sales/${id}`));
+    setError('');
+    try {
+      setOpen(await api(`/sales/${id}`));
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
   return (
@@ -21,13 +29,15 @@ export default function Sales() {
       <a href="#/sale" className="back">&larr; New sale</a>
       <div className="page-head">
         <h2>Past sales</h2>
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
+        <input type="date" aria-label="Day" value={date} onChange={(e) => e.target.value && setDate(e.target.value)} />
       </div>
+      <ErrorBox text={load.error} onRetry={load.reload} />
+      <ErrorBox text={error} />
       <table>
         <thead><tr><th>Sale</th><th>Time</th><th>Pharmacist</th><th>Payment</th><th className="r">Total</th></tr></thead>
         <tbody>
           {list.map((s) => [
-            <tr key={s.id} className="clickable" onClick={() => toggle(s.id)}>
+            <tr key={s.id} className="clickable" aria-expanded={open?.id === s.id} {...rowButton(() => toggle(s.id))}>
               <td className="mono">{s.sale_number}</td>
               <td>{new Date(s.date_time).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</td>
               <td>{s.pharmacist}</td>
@@ -46,7 +56,7 @@ export default function Sales() {
               </tr>
             ),
           ])}
-          {list.length === 0 && <tr><td colSpan="5" className="muted">No sale on this day.</td></tr>}
+          <EmptyRow load={load} cols={5} text="No sale on this day." />
         </tbody>
       </table>
     </div>
