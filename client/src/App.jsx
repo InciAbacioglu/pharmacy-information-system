@@ -68,7 +68,7 @@ export default function App() {
   return (
     <div className="layout">
       <header className="top">
-        <div className="brand">Pharmacy IS</div>
+        <div className="brand"><span className="mark" aria-hidden="true" />Pharmacy IS</div>
         <nav>
           <a className={active('#/sale')} href="#/sale">Sale</a>
           <a className={active('#/prescriptions')} href="#/prescriptions">Prescriptions</a>

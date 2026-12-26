@@ -37,7 +37,7 @@ export default function Accounts({ user }) {
 
   return (
     <div>
-      <h2>Pharmacist accounts</h2>
+      <div className="page-head"><h2>Pharmacist accounts</h2></div>
       <table>
         <thead><tr><th>Name</th><th>Diploma no.</th><th>Username</th><th>Role</th><th>Status</th><th></th></tr></thead>
         <tbody>
@@ -47,8 +47,8 @@ export default function Accounts({ user }) {
               <td className="mono">{p.diploma_number}</td>
               <td>{p.username}</td>
               <td>{p.role === 'head' ? 'Head pharmacist' : 'Pharmacist'}</td>
-              <td>{p.active ? 'Active' : 'Disabled'}</td>
-              <td>
+              <td><span className={'tag' + (p.active ? ' green' : '')}>{p.active ? 'Active' : 'Disabled'}</span></td>
+              <td className="r">
                 {p.id !== user.id && (
                   <button className="secondary small" onClick={() => toggle(p)}>{p.active ? 'Disable' : 'Enable'}</button>
                 )}

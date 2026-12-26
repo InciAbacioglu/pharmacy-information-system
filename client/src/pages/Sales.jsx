@@ -31,7 +31,7 @@ export default function Sales() {
               <td className="mono">{s.sale_number}</td>
               <td>{new Date(s.date_time).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' })}</td>
               <td>{s.pharmacist}</td>
-              <td>{s.payment_method === 'cash' ? 'Cash' : 'Card'}</td>
+              <td><span className="tag">{s.payment_method === 'cash' ? 'Cash' : 'Card'}</span></td>
               <td className="r strong">{money(s.total_amount)}</td>
             </tr>,
             open?.id === s.id && (

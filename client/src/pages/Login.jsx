@@ -23,6 +23,7 @@ export default function Login({ onLogin, notice }) {
   return (
     <div className="login-wrap">
       <form className="card login" onSubmit={submit}>
+        <span className="mark big" aria-hidden="true" />
         <h1>Pharmacy Information System</h1>
         <p className="muted">Log in with your own account</p>
         {notice && <div className="ok">{notice}</div>}
