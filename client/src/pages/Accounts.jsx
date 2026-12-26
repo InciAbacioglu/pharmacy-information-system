@@ -1,36 +1,31 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { api } from '../api.js';
+import { useLoad, useSubmit, ErrorBox, EmptyRow } from '../ui.jsx';
 
 const empty = { name: '', surname: '', diploma_number: '', username: '', password: '' };
 
 // US-23: head pharmacist adds pharmacist accounts and disables old ones
 export default function Accounts({ user }) {
-  const [list, setList] = useState([]);
+  const load = useLoad('/pharmacists');
+  const list = load.data || [];
   const [f, setF] = useState(empty);
-  const [error, setError] = useState('');
+  const adding = useSubmit();
+  const toggling = useSubmit();
 
-  const load = () => api('/pharmacists').then(setList);
-  useEffect(() => { load(); }, []);
-
-  async function add(e) {
+  function add(e) {
     e.preventDefault();
-    setError('');
-    try {
+    adding.run(async () => {
       await api('/pharmacists', { method: 'POST', body: f });
       setF(empty);
-      load();
-    } catch (err) {
-      setError(err.message);
-    }
+      load.reload();
+    });
   }
 
-  async function toggle(p) {
-    try {
+  function toggle(p) {
+    toggling.run(async () => {
       await api(`/pharmacists/${p.id}`, { method: 'PATCH', body: { active: !p.active } });
-      load();
-    } catch (err) {
-      setError(err.message);
-    }
+      load.reload();
+    });
   }
 
   const set = (k) => (e) => setF({ ...f, [k]: e.target.value });
@@ -38,6 +33,8 @@ export default function Accounts({ user }) {
   return (
     <div>
       <div className="page-head"><h2>Pharmacist accounts</h2></div>
+      <ErrorBox text={load.error} onRetry={load.reload} />
+      <ErrorBox text={toggling.error} />
       <table>
         <thead><tr><th>Name</th><th>Diploma no.</th><th>Username</th><th>Role</th><th>Status</th><th></th></tr></thead>
         <tbody>
@@ -50,11 +47,12 @@ export default function Accounts({ user }) {
               <td><span className={'tag' + (p.active ? ' green' : '')}>{p.active ? 'Active' : 'Disabled'}</span></td>
               <td className="r">
                 {p.id !== user.id && (
-                  <button className="secondary small" onClick={() => toggle(p)}>{p.active ? 'Disable' : 'Enable'}</button>
+                  <button className="secondary small" disabled={toggling.busy} onClick={() => toggle(p)}>{p.active ? 'Disable' : 'Enable'}</button>
                 )}
               </td>
             </tr>
           ))}
+          <EmptyRow load={load} cols={6} text="No account." />
         </tbody>
       </table>
 
@@ -65,10 +63,10 @@ export default function Accounts({ user }) {
           <label>Surname<input value={f.surname} onChange={set('surname')} /></label>
           <label>Diploma number<input value={f.diploma_number} onChange={set('diploma_number')} /></label>
           <label>Username<input value={f.username} onChange={set('username')} /></label>
-          <label>First password<input type="password" value={f.password} onChange={set('password')} /></label>
+          <label>First password<input type="password" autoComplete="new-password" value={f.password} onChange={set('password')} /></label>
         </div>
-        {error && <div className="error">{error}</div>}
-        <button>Add account</button>
+        <ErrorBox text={adding.error} />
+        <button disabled={adding.busy}>{adding.busy ? 'Adding...' : 'Add account'}</button>
       </form>
     </div>
   );

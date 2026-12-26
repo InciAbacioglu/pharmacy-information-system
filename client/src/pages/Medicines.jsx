@@ -1,20 +1,20 @@
 import { useEffect, useState } from 'react';
-import { api, money } from '../api.js';
+import { money } from '../api.js';
+import { useLoad, ErrorBox, EmptyRow, rowButton } from '../ui.jsx';
 import MedicineForm from './MedicineForm.jsx';
 
 export default function Medicines() {
   const [q, setQ] = useState('');
-  const [list, setList] = useState([]);
+  const [search, setSearch] = useState('');
   const [adding, setAdding] = useState(false);
-  const [reload, setReload] = useState(0);
+  const load = useLoad('/medicines' + (search ? `?q=${encodeURIComponent(search)}` : ''));
+  const list = load.data || [];
 
   // US-09: results appear while typing (small delay so we don't call the API on every key)
   useEffect(() => {
-    const t = setTimeout(() => {
-      api('/medicines' + (q ? `?q=${encodeURIComponent(q)}` : '')).then(setList).catch(() => {});
-    }, 200);
+    const t = setTimeout(() => setSearch(q.trim()), 200);
     return () => clearTimeout(t);
-  }, [q, reload]);
+  }, [q]);
 
   return (
     <div>
@@ -25,19 +25,21 @@ export default function Medicines() {
 
       {adding && (
         <MedicineForm
-          onSaved={() => { setAdding(false); setReload(reload + 1); }}
+          onSaved={() => { setAdding(false); load.reload(); }}
           onCancel={() => setAdding(false)}
         />
       )}
 
       <input
         className="search"
+        aria-label="Search medicines"
         placeholder="Search by name, barcode or active ingredient (barcode scanner works here too)"
         value={q}
         onChange={(e) => setQ(e.target.value)}
         autoFocus
       />
 
+      <ErrorBox text={load.error} onRetry={load.reload} />
       <table>
         <thead>
           <tr>
@@ -47,7 +49,7 @@ export default function Medicines() {
         </thead>
         <tbody>
           {list.map((m) => (
-            <tr key={m.id} className={'clickable' + (m.low_stock ? ' low' : '')} onClick={() => { window.location.hash = `#/medicines/${m.id}`; }}>
+            <tr key={m.id} className={'clickable' + (m.low_stock ? ' low' : '')} {...rowButton(() => { window.location.hash = `#/medicines/${m.id}`; })}>
               <td className="name">{m.name}{m.low_stock && <span className="tag red">Low</span>}</td>
               <td className="muted">{m.active_ingredient}</td>
               <td className="mono">{m.barcode}</td>
@@ -58,7 +60,7 @@ export default function Medicines() {
               <td>{m.requires_prescription && <span className="tag">Rx</span>}</td>
             </tr>
           ))}
-          {list.length === 0 && <tr><td colSpan="8" className="muted">No medicine found.</td></tr>}
+          <EmptyRow load={load} cols={8} text="No medicine found." />
         </tbody>
       </table>
       <p className="muted small">Low: usable stock is under the minimum stock level.</p>

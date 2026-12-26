@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from './api.js';
 import { startIdleTimer } from './idle.js';
+import { ErrorBoundary } from './ui.jsx';
 import Login from './pages/Login.jsx';
 import Medicines from './pages/Medicines.jsx';
 import MedicineDetail from './pages/MedicineDetail.jsx';
@@ -54,7 +55,7 @@ export default function App() {
 
   let page;
   const m = hash.match(/^#\/medicines\/(\d+)/);
-  if (m) page = <MedicineDetail id={Number(m[1])} />;
+  if (m) page = <MedicineDetail key={m[1]} id={Number(m[1])} />;
   else if (hash.startsWith('#/sales')) page = <Sales />;
   else if (hash.startsWith('#/sale')) page = <Sale />;
   else if (hash.startsWith('#/prescriptions')) page = <Prescriptions />;
@@ -82,7 +83,7 @@ export default function App() {
           <button className="link" onClick={logout}>Log out</button>
         </div>
       </header>
-      <main>{page}</main>
+      <main><ErrorBoundary key={hash}>{page}</ErrorBoundary></main>
     </div>
   );
 }

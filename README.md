@@ -63,7 +63,7 @@ cd server
 npm test                                   # 34 API and unit tests
 node --test --experimental-test-coverage   # same tests with line coverage
 cd ../client
-npm test                                   # 3 tests for the idle timer (US-27)
+npm test                                   # 9 tests: idle timer (US-27), scan queue (US-04), API errors
 ```
 
 Test file names follow the stories, for example `sales.test.js` (US-04), `fefo.test.js` (US-06),

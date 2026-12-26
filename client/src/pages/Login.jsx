@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { api } from '../api.js';
+import { ErrorBox } from '../ui.jsx';
 
 export default function Login({ onLogin, notice }) {
   const [username, setUsername] = useState('');
@@ -28,12 +29,12 @@ export default function Login({ onLogin, notice }) {
         <p className="muted">Log in with your own account</p>
         {notice && <div className="ok">{notice}</div>}
         <label>Username
-          <input value={username} onChange={(e) => setUsername(e.target.value)} autoFocus />
+          <input value={username} autoComplete="username" onChange={(e) => setUsername(e.target.value)} autoFocus />
         </label>
         <label>Password
-          <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} />
+          <input type="password" value={password} autoComplete="current-password" onChange={(e) => setPassword(e.target.value)} />
         </label>
-        {error && <div className="error">{error}</div>}
+        <ErrorBox text={error} />
         <button disabled={busy}>{busy ? 'Logging in...' : 'Log in'}</button>
       </form>
     </div>

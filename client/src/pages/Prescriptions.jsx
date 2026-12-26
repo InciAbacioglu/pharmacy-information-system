@@ -1,21 +1,26 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { api } from '../api.js';
+import { useLoad, useSubmit, ErrorBox, EmptyRow, rowButton } from '../ui.jsx';
 
 const todayIso = () => new Date().toISOString().slice(0, 10);
 const TYPE = { normal: 'Normal', red: 'Red', green: 'Green' };
 
 // US-01: prescriptions are entered here; filling them in a sale comes with US-05 (Sprint 3)
 export default function Prescriptions() {
-  const [list, setList] = useState([]);
+  const load = useLoad('/prescriptions');
+  const list = load.data || [];
   const [adding, setAdding] = useState(false);
   const [open, setOpen] = useState(null);
-
-  const load = () => api('/prescriptions').then(setList).catch(() => {});
-  useEffect(() => { load(); }, []);
+  const [error, setError] = useState('');
 
   async function toggle(id) {
     if (open?.id === id) return setOpen(null);
-    setOpen(await api(`/prescriptions/${id}`));
+    setError('');
+    try {
+      setOpen(await api(`/prescriptions/${id}`));
+    } catch (err) {
+      setError(err.message);
+    }
   }
 
   return (
@@ -24,13 +29,15 @@ export default function Prescriptions() {
         <h2>Prescriptions</h2>
         {!adding && <button onClick={() => setAdding(true)}>+ Enter prescription</button>}
       </div>
-      {adding && <PrescriptionForm onSaved={() => { setAdding(false); load(); }} onCancel={() => setAdding(false)} />}
+      {adding && <PrescriptionForm onSaved={() => { setAdding(false); load.reload(); }} onCancel={() => setAdding(false)} />}
 
+      <ErrorBox text={load.error} onRetry={load.reload} />
+      <ErrorBox text={error} />
       <table>
         <thead><tr><th>Number</th><th>Date</th><th>Type</th><th>Doctor</th><th>Patient</th><th className="r">Items</th></tr></thead>
         <tbody>
           {list.map((p) => [
-            <tr key={p.id} className="clickable" onClick={() => toggle(p.id)}>
+            <tr key={p.id} className="clickable" aria-expanded={open?.id === p.id} {...rowButton(() => toggle(p.id))}>
               <td className="mono">{p.prescription_number}</td>
               <td>{new Date(p.issue_date + 'T00:00:00').toLocaleDateString('tr-TR')}</td>
               <td><span className={`tag ${p.type}`}>{TYPE[p.type]}</span></td>
@@ -49,7 +56,7 @@ export default function Prescriptions() {
               </tr>
             ),
           ])}
-          {list.length === 0 && <tr><td colSpan="6" className="muted">No prescription entered yet.</td></tr>}
+          <EmptyRow load={load} cols={6} text="No prescription entered yet." />
         </tbody>
       </table>
     </div>
@@ -58,7 +65,8 @@ export default function Prescriptions() {
 
 function PrescriptionForm({ onSaved, onCancel }) {
   const [f, setF] = useState({ prescription_number: '', issue_date: todayIso(), type: 'normal' });
-  const [doctors, setDoctors] = useState([]);
+  const doctorList = useLoad('/doctors');
+  const doctors = doctorList.data || [];
   const [doctorId, setDoctorId] = useState('');
   const [newDoctor, setNewDoctor] = useState({ name: '', surname: '', specialty: '' });
   const [nid, setNid] = useState('');
@@ -67,25 +75,49 @@ function PrescriptionForm({ onSaved, onCancel }) {
   const [items, setItems] = useState([]);
   const [q, setQ] = useState('');
   const [found, setFound] = useState([]);
-  const [error, setError] = useState('');
-
-  useEffect(() => { api('/doctors').then(setDoctors).catch(() => {}); }, []);
+  const { busy, error, setError, run } = useSubmit();
+  const finding = useSubmit();
+  const nidNow = useRef(''); // the ID in the box, to ignore an answer for an older one
 
   useEffect(() => {
     if (q.trim().length < 2) return setFound([]);
-    const t = setTimeout(() => api(`/medicines?q=${encodeURIComponent(q)}`).then((r) => setFound(r.slice(0, 6))).catch(() => {}), 200);
-    return () => clearTimeout(t);
+    let live = true;
+    const t = setTimeout(() => api(`/medicines?q=${encodeURIComponent(q.trim())}`)
+      .then((r) => live && setFound(r.slice(0, 6)))
+      .catch((err) => live && setError(err.message)), 200);
+    return () => { live = false; clearTimeout(t); };
   }, [q]);
 
-  async function findPatient() {
+  function changeNid(value) {
+    nidNow.current = value;
+    setNid(value);
     setPatient(null);
     setNewPatient(null);
-    try {
-      setPatient(await api(`/patients/${nid.trim()}`));
-    } catch {
-      setNewPatient({ name: '', surname: '', phone: '' }); // not found: add a new patient here
-    }
+    finding.setError('');
   }
+
+  function findPatient() {
+    const asked = nid;
+    setPatient(null);
+    setNewPatient(null);
+    finding.run(async () => {
+      try {
+        const p = await api(`/patients/${encodeURIComponent(asked.trim())}`);
+        if (nidNow.current === asked) setPatient(p);
+      } catch (err) {
+        if (nidNow.current !== asked) return;
+        if (err.status !== 404) throw err; // the server has a problem, we don't know if the patient exists
+        setNewPatient({ name: '', surname: '', phone: '' }); // not found: add a new patient here
+      }
+    });
+  }
+
+  // Enter in these two boxes must not save the whole prescription
+  const onEnter = (action) => (e) => {
+    if (e.key !== 'Enter') return;
+    e.preventDefault();
+    action();
+  };
 
   const addItem = (m) => {
     if (!items.some((it) => it.medicine_id === m.id)) setItems([...items, { medicine_id: m.id, name: m.name, quantity: 1, dosage: '' }]);
@@ -94,21 +126,20 @@ function PrescriptionForm({ onSaved, onCancel }) {
   };
   const setItem = (i, k, v) => setItems(items.map((it, j) => (j === i ? { ...it, [k]: v } : it)));
 
-  async function save(e) {
+  function save(e) {
     e.preventDefault();
-    setError('');
+    if (!doctorId && doctors.length > 0) return setError('Choose a doctor, or add a new one.');
+    if (!patient && !newPatient) return setError('Enter the national ID and press Find first.');
     const body = {
       ...f,
       ...(doctorId === 'new' || !doctorId ? { doctor: newDoctor } : { doctor_id: Number(doctorId) }),
       ...(patient ? { patient_id: patient.id } : { patient: { ...newPatient, national_id: nid.trim() } }),
       items: items.map((it) => ({ medicine_id: it.medicine_id, quantity: Number(it.quantity), dosage: it.dosage })),
     };
-    try {
+    run(async () => {
       await api('/prescriptions', { method: 'POST', body });
       onSaved();
-    } catch (err) {
-      setError(err.message);
-    }
+    });
   }
 
   return (
@@ -148,10 +179,12 @@ function PrescriptionForm({ onSaved, onCancel }) {
         <div>
           <label>Patient national ID
             <div className="row">
-              <input value={nid} maxLength="11" onChange={(e) => { setNid(e.target.value); setPatient(null); setNewPatient(null); }} />
-              <button type="button" className="secondary" onClick={findPatient} disabled={nid.trim().length !== 11}>Find</button>
+              <input value={nid} maxLength="11" inputMode="numeric" onChange={(e) => changeNid(e.target.value)}
+                onKeyDown={onEnter(() => nid.trim().length === 11 && findPatient())} />
+              <button type="button" className="secondary" onClick={findPatient} disabled={nid.trim().length !== 11 || finding.busy}>Find</button>
             </div>
           </label>
+          <ErrorBox text={finding.error} />
           {patient && <div className="ok small">{patient.name} {patient.surname}</div>}
           {newPatient && (
             <div className="sub-form">
@@ -164,12 +197,15 @@ function PrescriptionForm({ onSaved, onCancel }) {
         </div>
       </div>
 
+      <ErrorBox text={doctorList.error && 'The doctor list could not be loaded.'} onRetry={doctorList.reload} />
+
       <h3>Items</h3>
       <div className="picker">
-        <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search a medicine to add" />
+        <input value={q} aria-label="Search a medicine to add" onChange={(e) => setQ(e.target.value)} placeholder="Search a medicine to add"
+          onKeyDown={onEnter(() => found.length === 1 && addItem(found[0]))} />
         {found.length > 0 && (
           <div className="drop">
-            {found.map((m) => <div key={m.id} onClick={() => addItem(m)}>{m.name} <span className="muted small">{m.active_ingredient}</span></div>)}
+            {found.map((m) => <button type="button" key={m.id} onClick={() => addItem(m)}>{m.name} <span className="muted small">{m.active_ingredient}</span></button>)}
           </div>
         )}
       </div>
@@ -189,9 +225,9 @@ function PrescriptionForm({ onSaved, onCancel }) {
         </table>
       )}
 
-      {error && <div className="error">{error}</div>}
+      <ErrorBox text={error} />
       <div className="row" style={{ marginTop: 12 }}>
-        <button>Save prescription</button>
+        <button disabled={busy}>{busy ? 'Saving...' : 'Save prescription'}</button>
         <button type="button" className="secondary" onClick={onCancel}>Cancel</button>
       </div>
     </form>
